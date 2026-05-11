@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUIT — Prop Firm Account Economics</title>
+<link rel="stylesheet" href="src/styles.css">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+</head>
+<body>
+<header>
+  <h1>NUIT</h1>
+  <span class="tagline">Prop firm seat economics — Monte-Carlo, in your browser.</span>
+  <span id="pyodide-status" class="status">loading runtime...</span>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="compare" class="active">Compare</button>
+  <button data-tab="simulator">Simulator</button>
+  <button data-tab="purdia">Purdia 100K</button>
+  <button data-tab="growth">Growth 50K</button>
+  <button data-tab="flex">Select Flex 50K</button>
+  <button data-tab="daily">Select Daily 50K</button>
+  <button data-tab="portfolio">Portfolio</button>
+</nav>
+
+<main>
+  <section data-panel="compare" class="active">
+    <h2>Compare Accounts</h2>
+    <p class="caption">Side-by-side static comparison of the 4 account types.</p>
+    <div id="compare-table"></div>
+    <h3>Critical constraints</h3>
+    <ul class="notes">
+      <li><strong>Tradeify DD is EOD-trailing but enforced INTRADAY.</strong> A dip below the floor at any tick kills the account.</li>
+      <li><strong>Growth funded DD locks at $52,100 EOD → floor $50,100 forever.</strong></li>
+      <li><strong>Select Daily cannot withdraw if balance &lt; $52,100</strong> (buffer floor).</li>
+      <li><strong>Select Flex</strong> requires 5 winning days &gt; $150 per cycle. Payout = min(50% × (bal − 50k), $3,000).</li>
+      <li><strong>Purdia Path A</strong> — operator's preferred quick-cycle path. Net $1,830 / cycle.</li>
+      <li><strong>All splits 90/10 to trader.</strong> Resets cost full seat price.</li>
+    </ul>
+  </section>
+
+  <section data-panel="simulator">
+    <h2>Simulator — Monte-Carlo seat lifecycle</h2>
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>Strategy</h3>
+        <label>Mean daily P&L ($) <input type="range" id="s-mean" min="-500" max="2000" step="25" value="200"><output id="s-mean-out">200</output></label>
+        <label>Std daily P&L ($) <input type="range" id="s-std" min="50" max="3000" step="50" value="600"><output id="s-std-out">600</output></label>
+        <label>Active-day rate (%) <input type="range" id="s-active" min="10" max="100" step="5" value="70"><output id="s-active-out">70</output></label>
+        <label>Sizing scale (×) <input type="range" id="s-sizing" min="1" max="5" step="0.5" value="1"><output id="s-sizing-out">1</output></label>
+        <label>Skew <input type="range" id="s-skew" min="-1" max="1" step="0.1" value="0"><output id="s-skew-out">0</output></label>
+        <h3>Simulation</h3>
+        <label>Paths <input type="number" id="s-paths" min="100" max="20000" step="500" value="10000"></label>
+        <label>Horizon (days) <input type="number" id="s-horizon" min="30" max="504" value="252"></label>
+        <label>Seed <input type="number" id="s-seed" value="42"></label>
+        <h3>Account</h3>
+        <select id="s-account">
+          <option value="purdia_100k|A">Purdia 100K — Path A (lock &amp; restart)</option>
+          <option value="purdia_100k|B">Purdia 100K — Path B (build max LFA)</option>
+          <option value="purdia_100k|C">Purdia 100K — Path C (hybrid)</option>
+          <option value="tradeify_growth|">Tradeify Growth 50K</option>
+          <option value="tradeify_select_flex|">Tradeify Select Flex 50K</option>
+          <option value="tradeify_select_daily|">Tradeify Select Daily 50K</option>
+        </select>
+        <button id="run-sim" class="primary">Run simulation</button>
+        <p id="run-status" class="status"></p>
+      </aside>
+      <div class="results">
+        <div id="sim-metrics" class="metrics"></div>
+        <h3>Days to first cash</h3>
+        <div id="sim-chart-firstcash" class="chart"></div>
+        <h3>Net $ withdrawn per seat</h3>
+        <div id="sim-chart-withdrawn" class="chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="purdia"><div id="info-purdia_100k"></div></section>
+  <section data-panel="growth"><div id="info-tradeify_growth"></div></section>
+  <section data-panel="flex"><div id="info-tradeify_select_flex"></div></section>
+  <section data-panel="daily"><div id="info-tradeify_select_daily"></div></section>
+
+  <section data-panel="portfolio">
+    <h2>Portfolio — naive multi-account allocation</h2>
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>Portfolio inputs</h3>
+        <label>Capital ($) <input type="number" id="p-cap" min="100" max="50000" step="100" value="2000"></label>
+        <label>Paths / seat type <input type="number" id="p-paths" min="200" max="5000" step="100" value="1000"></label>
+        <label>Horizon (days) <input type="number" id="p-horizon" min="30" max="504" value="252"></label>
+        <label>Seed <input type="number" id="p-seed" value="42"></label>
+        <h3>Strategy</h3>
+        <label>Mean ($) <input type="range" id="p-mean" min="-500" max="2000" step="25" value="200"><output id="p-mean-out">200</output></label>
+        <label>Std ($) <input type="range" id="p-std" min="50" max="3000" step="50" value="600"><output id="p-std-out">600</output></label>
+        <label>Active-day (%) <input type="range" id="p-active" min="10" max="100" step="5" value="70"><output id="p-active-out">70</output></label>
+        <label>Sizing (×) <input type="range" id="p-sizing" min="1" max="5" step="0.5" value="1"><output id="p-sizing-out">1</output></label>
+        <button id="run-port" class="primary">Compute portfolio</button>
+        <p id="port-status" class="status"></p>
+      </aside>
+      <div class="results">
+        <h3>Per-seat EV</h3>
+        <div id="port-perseat"></div>
+        <h3>Recommended portfolio</h3>
+        <div id="port-alloc"></div>
+        <div id="port-metrics" class="metrics"></div>
+        <p class="caption">Naive optimizer: sorts by ROI%, allocates one seat at a time honoring caps (5 Tradeify funded, 3 Purdia LFA). Skips negative-EV. A true MIP solver is a Phase 3 ask.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Static site · Pyodide + Plotly · <a href="https://github.com/biknoff/nuit-dashboard">source</a></span>
+</footer>
+
+<script type="module" src="src/ui.js"></script>
+</body>
+</html>

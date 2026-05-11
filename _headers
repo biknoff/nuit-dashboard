@@ -1,0 +1,15 @@
+# Cloudflare Pages headers
+# Pyodide is loaded from a CDN; no special CORS needed for same-origin assets.
+# Cross-Origin-Opener-Policy / COEP can break Pyodide; leave defaults.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+
+/data/*
+  Cache-Control: public, max-age=3600
+
+/src/*.py
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600

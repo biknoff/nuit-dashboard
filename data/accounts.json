@@ -1,0 +1,339 @@
+{
+  "purdia_100k": {
+    "firm": "Purdia Capital",
+    "key": "purdia_100k",
+    "display_name": "Purdia 100K Instant Funded",
+    "account_size": 100000,
+    "seat_cost": 600,
+    "activation_fee": 130,
+    "profit_split_trader": 0.9,
+    "profit_split_firm": 0.1,
+    "sfa": {
+      "drawdown_amount": 3000,
+      "drawdown_type": "EOD_trailing",
+      "initial_balance": 100000,
+      "profit_target": 3000,
+      "min_trading_days": 10,
+      "min_profitable_days": 5,
+      "daily_loss_limit": null,
+      "payouts_allowed": false,
+      "contracts_minis": 10,
+      "contracts_micros": 100
+    },
+    "temp_sfa": {
+      "starting_balance": 3000,
+      "drawdown_amount": 0,
+      "drawdown_type": "static_zero",
+      "payouts_allowed": true,
+      "daily_loss_limit": null,
+      "consistency_rule": null,
+      "position_limit": null,
+      "profit_cap_for_lfa_transfer": 10000,
+      "drain_to_zero_consequence": "forfeit_LFA_and_ban",
+      "min_balance_to_transition_to_lfa": 1000
+    },
+    "lfa": {
+      "starting_balance": 10000,
+      "minimum_balance_threshold": 100,
+      "drawdown_type": "static_plus_100",
+      "payouts_allowed": true,
+      "payout_frequency": "daily",
+      "first_payout": "day_1",
+      "daily_loss_limit_max_fraction_of_available": 0.33,
+      "max_live_brokerage_accounts": 3,
+      "activation_fee": 130
+    },
+    "paths": {
+      "A": {
+        "name": "Lock and restart",
+        "description": "After SFA qualify, take $2,700 gross payout from Temp SFA (net $2,430 at 90/10). Leave $300 to avoid drain ban. Forgo LFA. Buy new $600 Purdia and restart.",
+        "sfa_required": true,
+        "temp_sfa_gross_payout": 2700,
+        "temp_sfa_net_payout": 2430,
+        "temp_sfa_residual": 300,
+        "seat_cost": 600,
+        "activation_fee": 0,
+        "transitions_to_lfa": false,
+        "net_profit_per_cycle": 1830,
+        "typical_days_per_cycle": 12
+      },
+      "B": {
+        "name": "Build max LFA",
+        "description": "Trade Temp SFA $3K -> $10K under static $0 DD. Transfer $10K to LFA. Daily payouts from $10K.",
+        "sfa_required": true,
+        "temp_sfa_target_balance": 10000,
+        "temp_sfa_payouts_during_build": 0,
+        "lfa_starting_balance": 10000,
+        "seat_cost": 600,
+        "activation_fee": 130,
+        "transitions_to_lfa": true
+      },
+      "C": {
+        "name": "Hybrid",
+        "description": "Build Temp SFA to $10K, take $8K gross payout (net $7,200). Leave $2K. Transfer $2K to LFA. Daily payouts forward.",
+        "sfa_required": true,
+        "temp_sfa_target_balance": 10000,
+        "temp_sfa_gross_payout": 8000,
+        "temp_sfa_net_payout": 7200,
+        "temp_sfa_residual": 2000,
+        "lfa_starting_balance": 2000,
+        "seat_cost": 600,
+        "activation_fee": 130,
+        "transitions_to_lfa": true
+      }
+    },
+    "multi_account": {
+      "max_lfa": 3,
+      "max_sfa": null
+    },
+    "strategy_fit": {
+      "best": [
+        "Strategies that can reach $3K in 10+ days, 5+ green",
+        "Operate under $3K EOD trailing during SFA",
+        "Steady traders wanting daily payouts (LFA)"
+      ],
+      "worst": [
+        "Need immediate withdrawals during SFA",
+        "High-vol approaches risking SFA DD breach",
+        "Strategies dependent on <10 days"
+      ]
+    }
+  },
+  "tradeify_growth": {
+    "firm": "Tradeify",
+    "key": "tradeify_growth",
+    "display_name": "Tradeify Growth 50K",
+    "account_family": "Growth",
+    "account_size": 50000,
+    "seat_cost": 87,
+    "activation_fee": 0,
+    "profit_split_trader": 0.9,
+    "profit_split_firm": 0.1,
+    "evaluation": {
+      "starting_balance": 50000,
+      "profit_target": 3000,
+      "pass_balance": 53000,
+      "min_trading_days": 1,
+      "consistency_rule_pct": null,
+      "daily_loss_limit": 1250,
+      "daily_loss_breach_type": "soft_lock_day",
+      "trailing_drawdown_amount": 2000,
+      "drawdown_type": "EOD_trailing_real_time_enforced",
+      "initial_drawdown_floor": 48000,
+      "max_contracts": 4,
+      "max_micros": 40
+    },
+    "funded": {
+      "starting_balance": 50000,
+      "daily_loss_limit": 1250,
+      "daily_loss_breach_type": "soft_lock_day",
+      "trailing_drawdown_amount": 2000,
+      "drawdown_type": "EOD_trailing_real_time_enforced",
+      "drawdown_lock_trigger_balance": 52100,
+      "locked_drawdown_floor": 50100,
+      "consistency_rule_pct": 0.35,
+      "reset_available": false,
+      "flat_by_time_ET": "17:00",
+      "overnight_holding_allowed": false
+    },
+    "payout": {
+      "trader_split": 0.9,
+      "minimum_balance_needed": 53000,
+      "minimum_payout_request": 500,
+      "consistency_rule_pct": 0.35,
+      "minimum_profitable_days": 5,
+      "minimum_profit_per_counted_day": 150,
+      "day_count_resets_after_payout": true,
+      "payout_request_editable": false,
+      "payout_tiers_gross": {
+        "1": 1500,
+        "2": 2000,
+        "3": 2500,
+        "4": 3000
+      },
+      "safe_payout_formula": "current_balance - 50100 - desired_post_payout_buffer"
+    },
+    "multi_account": {
+      "max_total_funded": 5,
+      "max_concurrent_evaluations": null,
+      "max_funded_activations_per_day": 5
+    },
+    "strategy_fit": {
+      "best": [
+        "Fast asymmetric pass attempts",
+        "Controlled daily profit distribution",
+        "Payout-aware plans (stay above $50,100 after payouts)"
+      ],
+      "worst": [
+        "Slow grinding strategies near $1,250 daily loss",
+        "One huge day followed by tiny days (35% consistency breach)",
+        "Martingale / averaging-down"
+      ]
+    }
+  },
+  "tradeify_select_flex": {
+    "firm": "Tradeify",
+    "key": "tradeify_select_flex",
+    "display_name": "Tradeify Select Flex 50K",
+    "account_family": "Select",
+    "funded_policy": "Flex_5_Day",
+    "account_size": 50000,
+    "seat_cost": 100,
+    "activation_fee": 0,
+    "profit_split_trader": 0.9,
+    "profit_split_firm": 0.1,
+    "evaluation": {
+      "starting_balance": 50000,
+      "profit_target": 3000,
+      "pass_balance": 53000,
+      "min_trading_days": 3,
+      "consistency_rule_pct": 0.4,
+      "daily_loss_limit": null,
+      "trailing_drawdown_amount": 2000,
+      "drawdown_type": "EOD_trailing_real_time_enforced",
+      "initial_drawdown_floor": 48000,
+      "max_contracts": 4,
+      "max_micros": 40
+    },
+    "funded": {
+      "starting_balance": 50000,
+      "daily_loss_limit": null,
+      "consistency_rule_pct": null,
+      "trailing_drawdown_amount": 2000,
+      "drawdown_type": "EOD_trailing_real_time_enforced",
+      "drawdown_lock_trigger_balance": 52100,
+      "locked_drawdown_floor": 50100,
+      "reset_available": false,
+      "flat_by_time_ET": "17:00",
+      "overnight_holding_allowed": false,
+      "contract_scaling": [
+        {
+          "eod_balance": 50000,
+          "max_contracts": 2,
+          "max_micros": 20
+        },
+        {
+          "eod_balance": 51500,
+          "max_contracts": 3,
+          "max_micros": 30
+        },
+        {
+          "eod_balance": 52000,
+          "max_contracts": 4,
+          "max_micros": 40
+        }
+      ]
+    },
+    "payout": {
+      "frequency": "every_5_winning_days",
+      "trader_split": 0.9,
+      "winning_days_required": 5,
+      "winning_day_threshold": 150,
+      "policy_formula": "min(0.50 * (current_balance - 50000), 3000)",
+      "payout_cap": 3000,
+      "locked_floor": 50100,
+      "safe_payout_formula": "min(0.50*(bal-50000), 3000, bal - 50100 - safety_buffer)",
+      "day_count_resets_after_payout": true
+    },
+    "multi_account": {
+      "max_evaluations_per_30_days": 15,
+      "max_resets_per_evaluation_per_30_days": 10,
+      "max_total_funded": 5
+    },
+    "strategy_fit": {
+      "best": [
+        "Less-frequent larger payouts",
+        "Steady winners with 5 green days >$150",
+        "No daily loss limit during eval (flexibility)"
+      ],
+      "worst": [
+        "Need daily cash",
+        "One-big-day-then-noise patterns"
+      ]
+    }
+  },
+  "tradeify_select_daily": {
+    "firm": "Tradeify",
+    "key": "tradeify_select_daily",
+    "display_name": "Tradeify Select Daily 50K",
+    "account_family": "Select",
+    "funded_policy": "Daily",
+    "account_size": 50000,
+    "seat_cost": 100,
+    "activation_fee": 0,
+    "profit_split_trader": 0.9,
+    "profit_split_firm": 0.1,
+    "evaluation": {
+      "starting_balance": 50000,
+      "profit_target": 3000,
+      "pass_balance": 53000,
+      "min_trading_days": 3,
+      "consistency_rule_pct": 0.4,
+      "daily_loss_limit": null,
+      "trailing_drawdown_amount": 2000,
+      "drawdown_type": "EOD_trailing_real_time_enforced",
+      "initial_drawdown_floor": 48000,
+      "max_contracts": 4,
+      "max_micros": 40
+    },
+    "funded": {
+      "starting_balance": 50000,
+      "daily_loss_limit": 1000,
+      "daily_loss_breach_type": "soft_lock_day",
+      "consistency_rule_pct": null,
+      "trailing_drawdown_amount": 2000,
+      "drawdown_type": "EOD_trailing_real_time_enforced",
+      "drawdown_lock_trigger_balance": 52100,
+      "locked_drawdown_floor": 50100,
+      "buffer_floor": 52100,
+      "reset_available": false,
+      "flat_by_time_ET": "17:00",
+      "overnight_holding_allowed": false,
+      "contract_scaling": [
+        {
+          "eod_balance": 50000,
+          "max_contracts": 2,
+          "max_micros": 20
+        },
+        {
+          "eod_balance": 51500,
+          "max_contracts": 3,
+          "max_micros": 30
+        },
+        {
+          "eod_balance": 52000,
+          "max_contracts": 4,
+          "max_micros": 40
+        }
+      ]
+    },
+    "payout": {
+      "frequency": "daily_eligibility",
+      "trader_split": 0.9,
+      "minimum_payout": 250,
+      "payout_cap": 1000,
+      "buffer_floor": 52100,
+      "daily_continuity_rule": true,
+      "payout_formula": "min(2 * cycle_profit_since_last_payout, 1000, balance - 52100)",
+      "minimum_cycle_profit_for_min_payout": 125,
+      "minimum_balance_for_min_payout": 52350,
+      "cycle_profit_resets_after_payout": true
+    },
+    "multi_account": {
+      "max_evaluations_per_30_days": 15,
+      "max_resets_per_evaluation_per_30_days": 10,
+      "max_total_funded": 5
+    },
+    "strategy_fit": {
+      "best": [
+        "Daily cash extraction (income)",
+        "Steady $125+ cycle profit per day",
+        "Tolerate $1,000 daily loss limit"
+      ],
+      "worst": [
+        "Slow accumulators (need cycle profit each day)",
+        "Want big lump-sum payouts"
+      ]
+    }
+  }
+}

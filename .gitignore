@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Node (none used, but standard hygiene)
+node_modules/
+npm-debug.log
+
+# Secrets — never commit credentials in any form
+.auth.info
+*.auth.info
+*.secret
+*.secrets
+.env
+.env.*
+credentials.json
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
